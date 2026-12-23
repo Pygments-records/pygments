@@ -28,6 +28,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       console.log(`===== Revalidating: timeline`)
       await res.revalidate('/fr/timeline')
     }
+    if (contentType === 'release' || contentType === 'label_page') {
+      console.log(`===== Revalidating: label`)
+      await res.revalidate('/label')
+    }
     return res.json({ revalidated: true })
   } catch (_) {
     // Could not revalidate. The stale page will continue to be shown until

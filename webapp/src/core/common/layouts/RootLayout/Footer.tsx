@@ -5,6 +5,7 @@ import styles from './Footer.module.css'
 import { Link } from '@ui-kit/components/link/Link'
 import { useTranslation } from '@core/i18n/useTranslation'
 import NextLink from 'next/link'
+import { DEFAULT_DEMO_FORM_URL } from '@core/release/demoForm'
 
 export const Footer = () => {
   const { t } = useTranslation('common')
@@ -97,7 +98,16 @@ export const Footer = () => {
           </Text>
           <ul className={styles['navigation-list']}>
             <li>
-              <Text className={styles['disabled']}>{t('footer.coming-soon')}</Text>
+              <NextLink passHref={true} href="/label">
+                <Link>
+                  <Text>{t('footer.nav.label.releases')}</Text>
+                </Link>
+              </NextLink>
+            </li>
+            <li>
+              <ExternalLink href={DEFAULT_DEMO_FORM_URL}>
+                <Text>{t('footer.nav.label.demos')}</Text>
+              </ExternalLink>
             </li>
           </ul>
         </div>
