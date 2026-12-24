@@ -6,6 +6,8 @@ import {
   catalogRange,
   formatReleaseDate,
   isReleased,
+  listenLink,
+  releasedOnly,
   todayInParis,
 } from './releases'
 
@@ -17,9 +19,12 @@ const release = (overrides: Partial<Release>): Release => ({
   artists: [],
   releaseDate: null,
   cover: null,
+  smartUrl: null,
   listenUrl: null,
   playerUrl: null,
   shopUrl: null,
+  mastering: null,
+  artwork: null,
   note: null,
   ...overrides,
 })
@@ -41,47 +46,70 @@ describe('isReleased', () => {
   })
 })
 
+describe('releasedOnly', () => {
+  it('drops upcoming, undated and still untitled releases', () => {
+    const releases = [
+      release({ catalogNumber: 'PYGS006', releaseDate: '2026-12-16' }),
+      release({ catalogNumber: 'PYGS007', releaseDate: '2027-01-13' }),
+      release({ catalogNumber: 'PYGS008', releaseDate: '2026-12-16', title: '' }),
+      release({ catalogNumber: 'PYGS009' }),
+    ]
+    const numbers = (today: string) => releasedOnly(releases, today).map((r) => r.catalogNumber)
+    expect(numbers('2026-12-15')).toEqual([])
+    expect(numbers('2026-12-16')).toEqual(['PYGS006'])
+    expect(numbers('2027-01-13')).toEqual(['PYGS006', 'PYGS007'])
+  })
+})
+
+describe('listenLink', () => {
+  it('prefers the page with every platform, then SoundCloud', () => {
+    const smartUrl = 'https://bfan.link/shapes-pygs006'
+    const listenUrl = 'https://soundcloud.com/pygments-records/shapes'
+    expect(listenLink(release({ smartUrl, listenUrl }))).toBe(smartUrl)
+    expect(listenLink(release({ listenUrl }))).toBe(listenUrl)
+    expect(listenLink(release({}))).toBeNull()
+  })
+})
+
 describe('buildCatalog', () => {
   const releases = [
     release({ catalogNumber: 'PYGS005', releaseDate: '2026-11-11' }),
     release({ catalogNumber: 'PYGS006', releaseDate: '2026-12-16' }),
-    release({ catalogNumber: 'PYGVA003', kind: 'va', releaseDate: '2026-12-02' }),
+    release({ catalogNumber: 'PYGVA003', kind: 'va', releaseDate: '2026-12-20' }),
     release({ catalogNumber: 'PYGS004', releaseDate: '2026-10-28' }),
-    release({ catalogNumber: 'PYGS009' }),
   ]
 
-  it('features the latest single that is out, never a VA', () => {
-    expect(buildCatalog(releases, '2026-12-10').featured?.catalogNumber).toBe('PYGS005')
-    expect(buildCatalog(releases, '2026-12-16').featured?.catalogNumber).toBe('PYGS006')
+  it('features the latest single, never a VA', () => {
+    expect(buildCatalog(releases).featured?.catalogNumber).toBe('PYGS006')
   })
 
   it('prefers the latest single that has its artwork', () => {
     const cover = { url: 'https://cdn.sanity.io/cover.jpg', alt: '' }
-    const catalog = buildCatalog(
-      [...releases, release({ catalogNumber: 'PYGS003', releaseDate: '2026-09-09', cover })],
-      '2026-12-16',
-    )
+    const catalog = buildCatalog([
+      ...releases,
+      release({ catalogNumber: 'PYGS003', releaseDate: '2026-09-09', cover }),
+    ])
     expect(catalog.featured?.catalogNumber).toBe('PYGS003')
     expect(catalog.latest?.catalogNumber).toBe('PYGS006')
   })
 
-  it('lists singles newest first, undated ones on top as upcoming', () => {
-    expect(buildCatalog(releases, '2026-12-10').singles.map((r) => r.catalogNumber)).toEqual([
-      'PYGS009',
-      'PYGS006',
-      'PYGS005',
-      'PYGS004',
-    ])
+  it('lists singles newest first and keeps compilations apart', () => {
+    const { singles, compilations } = buildCatalog(releases)
+    expect(singles.map((r) => r.catalogNumber)).toEqual(['PYGS006', 'PYGS005', 'PYGS004'])
+    expect(compilations.map((r) => r.catalogNumber)).toEqual(['PYGVA003'])
   })
 
-  it('keeps compilations apart', () => {
-    expect(buildCatalog(releases, '2026-12-10').compilations.map((r) => r.catalogNumber)).toEqual([
-      'PYGVA003',
-    ])
+  it('keeps EPs apart from singles, but lets them be featured', () => {
+    const ep = release({ catalogNumber: 'PYGEP001', kind: 'ep', releaseDate: '2027-02-01' })
+    const catalog = buildCatalog([...releases, ep])
+    expect(catalog.eps.map((r) => r.catalogNumber)).toEqual(['PYGEP001'])
+    expect(catalog.singles).toHaveLength(3)
+    expect(catalog.solo).toHaveLength(4)
+    expect(catalog.featured?.catalogNumber).toBe('PYGEP001')
   })
 
   it('has no featured release when nothing is out', () => {
-    expect(buildCatalog([release({ releaseDate: '2027-01-01' })], '2026-12-10').featured).toBeNull()
+    expect(buildCatalog([]).featured).toBeNull()
   })
 })
 

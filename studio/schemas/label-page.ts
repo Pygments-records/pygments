@@ -27,13 +27,6 @@ export default defineField({
       validation: (Rule) =>
         Rule.custom((url) => (url === undefined || validateUrl(url) ? true : 'This is not a valid link.')),
     }),
-    defineField({
-      name: 'team',
-      type: 'array',
-      title: 'Label team',
-      description: 'Shown on the Label page, in this order. If empty, the whole staff is shown.',
-      of: [{type: 'reference', to: [{type: documents.staff.name}]}],
-    }),
   ],
   preview: {
     prepare: () => ({title: 'Label Page'}),

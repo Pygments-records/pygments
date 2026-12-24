@@ -22,9 +22,11 @@
     "count_other": "{{count}} compilations"
   },
   "release": {
-    "soon": "Soon",
     "untitled": "Untitled",
-    "noCover": "Cover coming soon"
+    "noCover": "Cover coming soon",
+    "listenTo": "Listen to {{title}}",
+    "mastering": "Mastering: {{name}}",
+    "artwork": "Artwork: {{name}}"
   },
   "demos": {
     "title": "You produce? We listen to everything.",
@@ -36,7 +38,7 @@
   "roster": {
     "title": "Label artists"
   },
-  "team": {
-    "title": "The team"
+  "eps": {
+    "title": "EPs"
   }
 }

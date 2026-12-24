@@ -3,34 +3,47 @@ import { ExternalLink } from '@ui-kit/components/external-link/ExternalLink'
 import { useTranslation } from '@core/i18n/useTranslation'
 import { labelNamespaces } from './labelNamespaces'
 import { ReleaseCover } from './ReleaseCover'
-import { artistLine, formatReleaseDate, isReleased } from './releases'
+import { artistLine, formatReleaseDate, listenLink } from './releases'
 
 type FeaturedReleaseProps = {
   release: Release
   isLatest: boolean
-  today: string
 }
 
-export const FeaturedRelease = ({ release, isLatest, today }: FeaturedReleaseProps) => {
+export const FeaturedRelease = ({ release, isLatest }: FeaturedReleaseProps) => {
   const { t } = useTranslation(labelNamespaces)
-  const released = isReleased(release, today)
-  const { listenUrl, playerUrl } = release
+  const { playerUrl } = release
+  const link = listenLink(release)
+  const credits = [
+    release.mastering !== null && t('label:release.mastering', { name: release.mastering }),
+    release.artwork !== null && t('label:release.artwork', { name: release.artwork }),
+  ].filter((credit): credit is string => typeof credit === 'string')
   const title = release.title ?? t('label:release.untitled')
-  const badge = !released ? 'release.soon' : isLatest ? 'featured.latest' : 'featured.catalog'
+  const badge = isLatest ? 'featured.latest' : 'featured.catalog'
   const pill = 'rounded-full border px-2.5 py-[3px] lg:px-3'
+
+  const cover = (
+    <ReleaseCover
+      key={release._id}
+      release={release}
+      sizes="(min-width: 1280px) 510px, (min-width: 1024px) 40vw, 100vw"
+      priority
+      large
+    />
+  )
 
   return (
     <div
       className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-16"
       aria-live="polite"
     >
-      <ReleaseCover
-        key={release._id}
-        release={release}
-        sizes="(min-width: 1280px) 510px, (min-width: 1024px) 40vw, 100vw"
-        priority
-        large
-      />
+      {link !== null ? (
+        <ExternalLink href={link} aria-label={t('label:release.listenTo', { title })}>
+          {cover}
+        </ExternalLink>
+      ) : (
+        cover
+      )}
       <div className="flex min-w-0 flex-col gap-4 lg:gap-[22px]">
         <p className="flex flex-wrap gap-2 font-pygments text-[11px] font-semibold uppercase tracking-[0.06em] lg:text-xs">
           <span className={`${pill} border-yellow bg-yellow text-darkPurple`}>
@@ -61,11 +74,11 @@ export const FeaturedRelease = ({ release, isLatest, today }: FeaturedReleasePro
             loading="lazy"
           />
         )}
-        {(listenUrl !== null || release.shopUrl !== null) && (
+        {(link !== null || release.shopUrl !== null) && (
           <div className="flex gap-2.5 font-text text-[15px] lg:gap-3">
-            {listenUrl !== null && (
+            {link !== null && (
               <ExternalLink
-                href={listenUrl}
+                href={link}
                 className="flex-1 bg-electricBlue px-7 py-4 text-center font-bold transition-opacity hover:opacity-85 lg:flex-none"
               >
                 {t('label:featured.listen')}
@@ -80,6 +93,9 @@ export const FeaturedRelease = ({ release, isLatest, today }: FeaturedReleasePro
               </ExternalLink>
             )}
           </div>
+        )}
+        {credits.length > 0 && (
+          <p className="font-pygments text-xs text-gray lg:text-[13px]">{credits.join(' · ')}</p>
         )}
       </div>
     </div>

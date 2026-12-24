@@ -1,4 +1,4 @@
-export type ReleaseKind = 'single' | 'va'
+export type ReleaseKind = 'single' | 'ep' | 'va'
 
 export type ReleaseCover = {
   url: string
@@ -15,23 +15,20 @@ export type Release = {
   // "YYYY-MM-DD"
   releaseDate: string | null
   cover: ReleaseCover | null
+  // Page with every streaming platform (bfan.link), where covers and « Listen » buttons lead
+  smartUrl: string | null
+  // SoundCloud track
   listenUrl: string | null
   // SoundCloud player matching listenUrl, resolved when the page is rendered on the server
   playerUrl: string | null
   shopUrl: string | null
+  mastering: string | null
+  artwork: string | null
   note: string | null
-}
-
-export type LabelTeamMember = {
-  _id: string
-  name: string
-  role: string
-  pictureUrl: string | null
 }
 
 export type LabelPageContent = {
   manifesto: string | null
   demoText: string | null
   demoFormUrl: string | null
-  team: LabelTeamMember[]
 }

@@ -9,20 +9,17 @@ import { FeaturedRelease } from './FeaturedRelease'
 import { SinglesGrid } from './SinglesGrid'
 import { CompilationList } from './CompilationList'
 import { LabelRoster } from './LabelRoster'
-import { LabelTeam } from './LabelTeam'
 import { DemoBlock } from './DemoBlock'
 
 type LabelScreenProps = {
   releases: Release[]
   content: LabelPageContent
-  // "YYYY-MM-DD" in Paris, computed when the page is rendered on the server
-  today: string
 }
 
-export const LabelScreen = ({ releases, content, today }: LabelScreenProps) => {
+export const LabelScreen = ({ releases, content }: LabelScreenProps) => {
   const { t } = useTranslation(labelNamespaces)
-  const { latest, featured, singles, compilations } = buildCatalog(releases, today)
-  const roster = buildRoster(singles)
+  const { latest, featured, singles, eps, solo, compilations } = buildCatalog(releases)
+  const roster = buildRoster(solo)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const featuredRef = useRef<HTMLElement>(null)
 
@@ -49,22 +46,19 @@ export const LabelScreen = ({ releases, content, today }: LabelScreenProps) => {
               aria-label={t('label:featured.section')}
               className="scroll-mt-24 lg:scroll-mt-36"
             >
-              <FeaturedRelease release={shown} isLatest={shown._id === latest?._id} today={today} />
+              <FeaturedRelease release={shown} isLatest={shown._id === latest?._id} />
             </section>
           )}
         </div>
 
         {singles.length > 0 && (
-          <SinglesGrid
-            singles={singles}
-            today={today}
-            selectedId={shown?._id ?? null}
-            onSelect={select}
-          />
+          <SinglesGrid title={t('label:singles.title')} singles={singles} onSelect={select} />
         )}
-        {compilations.length > 0 && <CompilationList compilations={compilations} today={today} />}
+        {eps.length > 0 && (
+          <SinglesGrid title={t('label:eps.title')} singles={eps} onSelect={select} />
+        )}
+        {compilations.length > 0 && <CompilationList compilations={compilations} />}
         {roster.length > 0 && <LabelRoster roster={roster} onSelect={select} />}
-        {content.team.length > 0 && <LabelTeam team={content.team} />}
         {releases.length === 0 && (
           <p className="font-text text-xl font-light">{t('label:empty')}</p>
         )}

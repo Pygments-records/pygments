@@ -13,31 +13,45 @@ export const todayInParis = (now: Date = new Date()): string =>
 export const isReleased = (release: Release, today: string): boolean =>
   release.releaseDate !== null && release.releaseDate <= today
 
+// Only what is out may reach the browser: the label reveals the artist, the title and the cover on
+// release day. A release also waits for its title, which Make fills in that morning.
+export const releasedOnly = (releases: Release[], today: string): Release[] =>
+  releases.filter((release) => isReleased(release, today) && Boolean(release.title))
+
+// Where a cover leads: every platform, or at least SoundCloud
+export const listenLink = (release: Release): string | null => release.smartUrl ?? release.listenUrl
+
 const byDateDesc = (a: Release, b: Release) =>
-  (b.releaseDate ?? '9999').localeCompare(a.releaseDate ?? '9999') ||
+  (b.releaseDate ?? '').localeCompare(a.releaseDate ?? '') ||
   b.catalogNumber.localeCompare(a.catalogNumber)
 
 export type LabelCatalog = {
-  // Latest single that is out
+  // Latest single or EP
   latest: Release | null
-  // Single shown on top by default: the latest one out that has its artwork, so the page never
-  // opens on a placeholder. Falls back to the latest one out.
+  // Single or EP shown on top by default: the latest one that has its artwork, so the page never
+  // opens on a placeholder. Falls back to the latest one.
   featured: Release | null
-  // Every single, newest first (upcoming ones included, they are shown as "soon")
+  // Every single, newest first
   singles: Release[]
+  // Every EP, newest first
+  eps: Release[]
+  // Singles and EPs together, newest first
+  solo: Release[]
   // Every Various Artists compilation, newest first
   compilations: Release[]
 }
 
-export const buildCatalog = (releases: Release[], today: string): LabelCatalog => {
+// Expects releases that are already out (see releasedOnly)
+export const buildCatalog = (releases: Release[]): LabelCatalog => {
   const sorted = [...releases].sort(byDateDesc)
-  const singles = sorted.filter((release) => release.kind === 'single')
-  const out = singles.filter((release) => isReleased(release, today))
-  const latest = out[0] ?? null
+  const solo = sorted.filter((release) => release.kind !== 'va')
+  const latest = solo[0] ?? null
   return {
     latest,
-    featured: out.find((release) => release.cover !== null) ?? latest,
-    singles,
+    featured: solo.find((release) => release.cover !== null) ?? latest,
+    singles: solo.filter((release) => release.kind === 'single'),
+    eps: solo.filter((release) => release.kind === 'ep'),
+    solo,
     compilations: sorted.filter((release) => release.kind === 'va'),
   }
 }
@@ -48,10 +62,10 @@ export type RosterEntry = {
   releases: Release[]
 }
 
-// One line per artist who signed a single, in the order of the catalog
-export const buildRoster = (singles: Release[]): RosterEntry[] => {
+// One line per artist who signed a single or an EP, in the order of the catalog
+export const buildRoster = (releases: Release[]): RosterEntry[] => {
   const byName = new Map<string, Release[]>()
-  singles.forEach((release) => {
+  releases.forEach((release) => {
     release.artists.forEach((name) => {
       byName.set(name, [...(byName.get(name) ?? []), release])
     })

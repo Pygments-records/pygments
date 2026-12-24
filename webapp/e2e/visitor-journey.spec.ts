@@ -75,7 +75,7 @@ test('visitor goes from the home page to the timeline', async ({ page }) => {
   await expectAnalyticsLoaded(page)
 })
 
-test('visitor opens the label page from the menu and picks a single', async ({ page }) => {
+test('visitor opens the label page from the menu and can listen to a single', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Menu' }).click()
   await page.getByRole('navigation').getByRole('link', { name: 'Label', exact: true }).click()
@@ -83,6 +83,11 @@ test('visitor opens the label page from the menu and picks a single', async ({ p
   await expect(page).toHaveURL(/\/label$/)
   await expect(page.getByRole('heading', { level: 1, name: 'label' })).toBeVisible()
 
-  await page.getByRole('button', { name: /PYGS001/ }).first().click()
+  await expect(page.getByRole('link', { name: /PYGS001/ }).first()).toHaveAttribute(
+    'href',
+    'https://bfan.link/error-909',
+  )
+  // Picking an artist shows their release on top
+  await page.getByRole('button', { name: /Von GDK/ }).click()
   await expect(page.getByLabel('Featured release')).toContainText('Error 909')
 })

@@ -2,10 +2,10 @@ import {defineField} from 'sanity'
 import {validateUrl} from '../validation/validation'
 import {documents} from './document'
 
-// A label release (single or Various Artists compilation).
-// Singles are created/updated by the Make scenario « WEBSITE RELEASE » from the Notion
-// « Single Series » database (document id: release-pygs00N), so editing them here is fine but
-// the next sync from Notion overwrites title, artists, date and listen link.
+// A label release (single, EP or Various Artists compilation).
+// Releases are created/updated by the Make scenario « WEBSITE RELEASE » from the Notion
+// « Sorties » database (document id: release-<reference>, e.g. release-pygs006), so editing them here is fine but
+// the next sync from Notion overwrites title, artists, date, links and credits.
 export default defineField({
   name: documents.release.name,
   type: 'document',
@@ -25,6 +25,7 @@ export default defineField({
       options: {
         list: [
           {title: 'Single', value: 'single'},
+          {title: 'EP', value: 'ep'},
           {title: 'Various Artists', value: 'va'},
         ],
         layout: 'radio',
@@ -56,10 +57,18 @@ export default defineField({
       options: {hotspot: true},
     }),
     defineField({
+      name: 'smartUrl',
+      type: 'string',
+      title: 'Listen everywhere link (bfan)',
+      description: 'Where the cover and the « Listen » button lead, e.g. https://bfan.link/shapes-pygs006',
+      validation: (Rule) =>
+        Rule.custom((url) => (url === undefined || validateUrl(url) ? true : 'This is not a valid link.')),
+    }),
+    defineField({
       name: 'listenUrl',
       type: 'string',
-      title: 'Listen link (SoundCloud)',
-      description: 'Shown as a player once the release date has passed.',
+      title: 'SoundCloud link',
+      description: 'Public link, shown as a player on the page.',
       validation: (Rule) =>
         Rule.custom((url) => (url === undefined || validateUrl(url) ? true : 'This is not a valid link.')),
     }),
@@ -70,6 +79,8 @@ export default defineField({
       validation: (Rule) =>
         Rule.custom((url) => (url === undefined || validateUrl(url) ? true : 'This is not a valid link.')),
     }),
+    defineField({name: 'mastering', type: 'string', title: 'Mastering'}),
+    defineField({name: 'artwork', type: 'string', title: 'Artwork'}),
     defineField({
       name: 'note',
       type: 'string',

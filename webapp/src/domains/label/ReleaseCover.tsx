@@ -11,7 +11,6 @@ type ReleaseCoverProps = {
   className?: string
   priority?: boolean
   large?: boolean
-  soon?: boolean
 }
 
 // Square cover; releases without artwork yet get brand waves and their catalog number.
@@ -21,7 +20,6 @@ export const ReleaseCover = ({
   className,
   priority,
   large = false,
-  soon = false,
 }: ReleaseCoverProps) => {
   const { t } = useTranslation(labelNamespaces)
   const coverAlt = release.cover?.alt ?? ''
@@ -80,11 +78,6 @@ export const ReleaseCover = ({
             {release.catalogNumber}
           </span>
         </>
-      )}
-      {soon && (
-        <span className="absolute right-2 top-2 rounded-full bg-white px-2 py-0.5 font-pygments text-[10px] font-bold uppercase tracking-[0.06em] text-darkPurple lg:right-3 lg:top-3 lg:text-[11px]">
-          {t('label:release.soon')}
-        </span>
       )}
     </span>
   )
