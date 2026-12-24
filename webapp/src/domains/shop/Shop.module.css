@@ -66,6 +66,7 @@
   }
 }
 
+/* The poster is a capture of the 3D scene, which then takes over without a jump */
 .view,
 .poster {
   position: absolute;
@@ -73,11 +74,6 @@
   width: 100%;
   height: 100%;
   transform: translateY(30px);
-}
-
-/* Same size as the tee in the 3D scene, which replaces the picture */
-.poster img {
-  transform: scale(1.5);
 }
 
 .view {
@@ -601,6 +597,17 @@
   .view,
   .poster {
     transform: translateY(14px);
+  }
+
+  /* The camera is further away in portrait (see createStage): the picture is smaller, and wider
+     than the screen to still reach its edges */
+  .poster {
+    left: -10%;
+    width: 120%;
+  }
+
+  .poster img {
+    transform: translateY(1.6%) scale(0.942);
   }
 
   .pitch,

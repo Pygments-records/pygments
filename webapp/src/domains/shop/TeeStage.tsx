@@ -39,13 +39,24 @@ export const TeeStage = ({
     if (tee3d === null || canvasRef.current === null) {
       return
     }
-    try {
-      stageRef.current = tee3d.createStage(canvasRef.current, itemRef.current, setShowsFront)
-      setReady(true)
-    } catch (error) {
-      console.warn('3D tee not available, keeping the picture', error)
-    }
+    let cancelled = false
+    const firstItem = itemRef.current
+    tee3d
+      .createStage(canvasRef.current, firstItem, setShowsFront)
+      .then((stage) => {
+        if (cancelled) {
+          stage.dispose()
+          return
+        }
+        stageRef.current = stage
+        if (itemRef.current.key !== firstItem.key) {
+          stage.setColors(itemRef.current)
+        }
+        setReady(true)
+      })
+      .catch((error) => console.warn('3D tee not available, keeping the picture', error))
     return () => {
+      cancelled = true
       stageRef.current?.dispose()
       stageRef.current = null
       setReady(false)
@@ -73,10 +84,10 @@ export const TeeStage = ({
         {!ready && (
           <div className={styles['poster']}>
             <Image
-              src={`/shop/tee-${item.key}.webp`}
+              src={`/shop/stage-${item.key}.webp`}
               alt=""
               layout="fill"
-              objectFit="contain"
+              objectFit="cover"
               priority={true}
               unoptimized={true}
             />
@@ -89,11 +100,15 @@ export const TeeStage = ({
 
       <div className={styles['pitch']}>
         <p>{t(`shop:taglines.${item.key}`)}</p>
-        {ready && (
-          <button type="button" className={styles['turn']} onClick={() => stageRef.current?.flip()}>
-            {t(showsFront ? 'shop:hero.showBack' : 'shop:hero.showFront')}
-          </button>
-        )}
+        <button
+          type="button"
+          className={styles['turn']}
+          // Keeps its place while the 3D loads, so that the text above does not move
+          style={{ visibility: ready ? 'visible' : 'hidden' }}
+          onClick={() => stageRef.current?.flip()}
+        >
+          {t(showsFront ? 'shop:hero.showBack' : 'shop:hero.showFront')}
+        </button>
       </div>
 
       <div className={styles['buy']}>

@@ -6,12 +6,10 @@ import { formatPrice } from './catalog'
 import styles from './Shop.module.css'
 import { shopNamespaces } from './shopNamespaces'
 import { TeeStill } from './TeeStill'
-import type { Tee3d } from './tee3d/tee3d'
 
 type CartDrawerProps = {
   open: boolean
   lines: DetailedLine[]
-  tee3d: Tee3d | null
   busy: boolean
   /** Shopify had less stock than the cart */
   adjusted: boolean
@@ -23,7 +21,6 @@ type CartDrawerProps = {
 export const CartDrawer = ({
   open,
   lines,
-  tee3d,
   busy,
   adjusted,
   onClose,
@@ -76,7 +73,7 @@ export const CartDrawer = ({
             const { id, size } = variant
             return (
               <li key={id} style={{ background: item.ink, color: item.on }}>
-                {open && <TeeStill item={item} tee3d={tee3d} className={styles['drawer-tee']} />}
+                {open && <TeeStill item={item} className={styles['drawer-tee']} />}
                 <div>
                   <strong>{name}</strong>
                   {t('shop:cart.size', { size })}

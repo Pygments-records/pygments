@@ -28,6 +28,9 @@ import { LETTER_OUTLINE, MESH_PARTS } from './teeMesh'
  * The 3D tee of the shop. Loaded on demand (three.js is heavy): the page works without it.
  * The print is not baked in: textures are masks (red = ink, green = seams) coloured by the shader,
  * so one mesh and one set of textures serve every colourway.
+ *
+ * Heavy steps (textures, shaders) run before the scene is shown, behind a picture of the same view:
+ * once the tee starts to float, nothing is left to prepare.
  */
 
 export type TeeColors = { tee: string; ink: string }
@@ -43,7 +46,7 @@ export type Tee3d = {
     canvas: HTMLCanvasElement,
     colors: TeeColors,
     onFacingChange: (showsFront: boolean) => void,
-  ) => TeeStage
+  ) => Promise<TeeStage>
   /** Draws a still tee in a plain 2D canvas, sized by its width and height attributes */
   drawStill: (canvas: HTMLCanvasElement, colors: TeeColors, angle: number) => void
   dispose: () => void
@@ -52,18 +55,39 @@ export type Tee3d = {
 const STAGE_BACK = Math.PI - 0.42
 const STAGE_FRONT = 0.35
 const TURN = 2 * Math.PI
+const FLOAT_IN_SECONDS = 3
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const pixelRatio = () => Math.min(window.devicePixelRatio, 2)
 const linear = (hex: string) => new Color(hex).convertSRGBToLinear()
 
-const loadImage = (src: string) =>
-  new Promise<HTMLImageElement>((resolve, reject) => {
-    const image = new Image()
-    image.onload = () => resolve(image)
-    image.onerror = () => reject(new Error(`Cannot load ${src}`))
-    image.src = src
-  })
+/** Decodes the picture away from the main thread, so nothing freezes, where the browser can */
+const loadMask = async (src: string): Promise<Texture> => {
+  const response = await fetch(src)
+  if (!response.ok) {
+    throw new Error(`Cannot load ${src} (${response.status})`)
+  }
+  const blob = await response.blob()
+  const image =
+    'createImageBitmap' in window ? await createImageBitmap(blob) : await decodeImage(blob)
+  // The type only knows <img>, but three.js uploads bitmaps as well
+  const texture = new Texture(image as HTMLImageElement)
+  texture.flipY = false // the files are already upside down, as WebGL wants them
+  texture.anisotropy = 8
+  texture.needsUpdate = true
+  return texture
+}
+
+const decodeImage = async (blob: Blob) => {
+  const image = new Image()
+  image.src = URL.createObjectURL(blob)
+  await image.decode()
+  URL.revokeObjectURL(image.src)
+  return image
+}
+
+/** Lets the browser draw between two heavy steps */
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 
 const loadMesh = async () => {
   const response = await fetch('/shop/tee.bin')
@@ -102,61 +126,6 @@ const readGeometry = (buffer: ArrayBuffer, part: (typeof MESH_PARTS)['front']) =
   geometry.setAttribute('uv', new BufferAttribute(uvs, 2))
   geometry.setIndex(new BufferAttribute(new Uint16Array(buffer, indicesAt, triangles * 3), 1))
   return geometry
-}
-
-type Point = [number, number]
-
-/** Print and seams of one side, drawn on the flat pattern of the tee (in metres) */
-const drawMask = (print: HTMLImageElement, side: 'front' | 'back') => {
-  const width = 3072
-  const metre = width / 1.1
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = Math.round(0.9 * metre)
-  const context = context2d(canvas)
-  context.fillStyle = '#000'
-  context.fillRect(0, 0, canvas.width, canvas.height)
-  context.translate(width / 2, 0.1 * metre)
-  if (side === 'back') {
-    context.scale(-1, 1)
-  }
-
-  const printWidth = (side === 'back' ? 0.335 : 0.088) * metre
-  const printHeight = (printWidth * print.height) / print.width
-  const printTop = (side === 'back' ? 0.088 : 0.152) * metre
-  context.drawImage(print, -printWidth / 2, printTop, printWidth, printHeight)
-  context.globalCompositeOperation = 'multiply'
-  context.fillStyle = '#f00'
-  context.fillRect(-printWidth / 2, printTop, printWidth, printHeight)
-
-  context.globalCompositeOperation = 'lighter'
-  const stitch = (from: Point, to: Point) => {
-    context.strokeStyle = '#0a0'
-    context.lineWidth = 3
-    context.setLineDash([9, 5])
-    context.beginPath()
-    context.moveTo(from[0] * metre, from[1] * metre)
-    context.lineTo(to[0] * metre, to[1] * metre)
-    context.stroke()
-  }
-  stitch([-0.3, 0.727], [0.3, 0.727])
-  stitch([-0.3, 0.732], [0.3, 0.732])
-  for (const s of [1, -1]) {
-    for (const d of [0.018, 0.023]) {
-      stitch([s * (0.505 - d * 0.9), 0.2 - d * 0.4], [s * (0.425 - d * 0.9), 0.37 - d * 0.4])
-    }
-    // Armhole
-    context.strokeStyle = '#0f0'
-    context.lineWidth = 5
-    context.setLineDash([])
-    context.beginPath()
-    context.moveTo(s * 0.272 * metre, 0.055 * metre)
-    context.quadraticCurveTo(s * 0.235 * metre, 0.19 * metre, s * 0.294 * metre, 0.3 * metre)
-    context.stroke()
-  }
-  const texture = new CanvasTexture(canvas)
-  texture.anisotropy = 8
-  return texture
 }
 
 const drawRib = () => {
@@ -282,13 +251,14 @@ const createEcho = () => {
   }
 }
 
-const createStage = (
+const createStage = async (
   parts: TeePart[],
   canvas: HTMLCanvasElement,
   colors: TeeColors,
   onFacingChange: (showsFront: boolean) => void,
-): TeeStage => {
+): Promise<TeeStage> => {
   const renderer = createRenderer(canvas)
+  await nextFrame()
   const scene = new Scene()
   const camera = new PerspectiveCamera(24, 1, 0.1, 20)
   const tee = createTee(parts)
@@ -310,7 +280,7 @@ const createStage = (
   let showsFront = false
   let lastTime = 0
   let animation = 0
-  const startTime = performance.now()
+  let life = 0
 
   const nearest = (angle: number) => angle + Math.round((rotation - angle) / TURN) * TURN
   const turnTo = (angle: number) => {
@@ -336,13 +306,7 @@ const createStage = (
     camera.updateProjectionMatrix()
   }
 
-  const frame = (time: number) => {
-    animation = requestAnimationFrame(frame)
-    if (!visible) {
-      return
-    }
-    const elapsed = Math.min((time - lastTime) / 1000, 0.05)
-    lastTime = time
+  const draw = (elapsed: number) => {
     if (goal !== null) {
       rotation += (goal - rotation) * Math.min(1, elapsed * 5)
       if (Math.abs(goal - rotation) < 0.004) {
@@ -360,17 +324,22 @@ const createStage = (
     echo.material.color.copy(tee.uniforms.uTee.value)
 
     // Slow drift, as if the tee was hanging
-    const life = still ? 0 : (time - startTime) / 1000
+    if (!still) {
+      life += elapsed
+    }
+    // The drift grows from zero: the tee leaves its picture without a jolt
+    const progress = Math.min(1, life / FLOAT_IN_SECONDS)
+    const drift = progress * progress * (3 - 2 * progress)
     tilt += (tiltGoal - tilt) * Math.min(1, elapsed * 5)
     tee.group.rotation.set(
       tilt,
-      rotation + Math.sin(life * 0.55) * 0.16,
-      Math.sin(life * 0.8) * 0.012,
+      rotation + Math.sin(life * 0.55) * 0.16 * drift,
+      Math.sin(life * 0.8) * 0.012 * drift,
     )
-    tee.group.position.y = Math.sin(life * 0.9) * 0.006
+    tee.group.position.y = Math.sin(life * 0.9) * 0.006 * drift
     echo.group.rotation.y = Math.sin(rotation) * 0.22
     echo.group.children.forEach((letter, i) => {
-      letter.position.z = -0.42 - i * 0.015 + Math.sin(life * 0.9 - i * 0.45) * 0.035
+      letter.position.z = -0.42 - i * 0.015 + Math.sin(life * 0.9 - i * 0.45) * 0.035 * drift
     })
 
     if (Math.cos(rotation) > 0 !== showsFront) {
@@ -378,6 +347,15 @@ const createStage = (
       onFacingChange(showsFront)
     }
     renderer.render(scene, camera)
+  }
+
+  const frame = (time: number) => {
+    animation = requestAnimationFrame(frame)
+    const elapsed = Math.min((time - lastTime) / 1000, 0.05)
+    lastTime = time
+    if (visible) {
+      draw(elapsed)
+    }
   }
 
   const onPointerDown = (event: PointerEvent) => {
@@ -411,6 +389,10 @@ const createStage = (
   const size = new ResizeObserver(resize)
   size.observe(canvas)
   resize()
+  // First image: compiles the shaders and uploads the textures, which takes a while
+  draw(0)
+  await nextFrame()
+  lastTime = performance.now()
   animation = requestAnimationFrame(frame)
 
   return {
@@ -440,19 +422,8 @@ const createStage = (
   }
 }
 
-export const loadTee3d = async (): Promise<Tee3d> => {
-  const [buffer, frontPrint, backPrint] = await Promise.all([
-    loadMesh(),
-    loadImage('/shop/tee-print-front.png'),
-    loadImage('/shop/tee-print-back.png'),
-  ])
-  const parts: TeePart[] = [
-    { geometry: readGeometry(buffer, MESH_PARTS.front), texture: drawMask(frontPrint, 'front') },
-    { geometry: readGeometry(buffer, MESH_PARTS.back), texture: drawMask(backPrint, 'back') },
-    { geometry: readGeometry(buffer, MESH_PARTS.collar), texture: drawRib() },
-  ]
-
-  // One shared renderer for every still (grid and cart): browsers limit the number of WebGL canvases
+/** Renders stills in plain canvases, with a single WebGL context: browsers limit their number */
+const createStillRenderer = (parts: TeePart[]) => {
   const renderer = createRenderer(document.createElement('canvas'), true)
   const scene = new Scene()
   const camera = new PerspectiveCamera(20, 1, 0.1, 20)
@@ -461,9 +432,7 @@ export const loadTee3d = async (): Promise<Tee3d> => {
   scene.add(tee.group)
 
   return {
-    createStage: (canvas, colors, onFacingChange) =>
-      createStage(parts, canvas, colors, onFacingChange),
-    drawStill: (canvas, colors, angle) => {
+    draw: (canvas: HTMLCanvasElement, colors: TeeColors, angle: number) => {
       const { width, height } = canvas
       if (width === 0 || height === 0) {
         return
@@ -483,6 +452,33 @@ export const loadTee3d = async (): Promise<Tee3d> => {
     dispose: () => {
       tee.dispose()
       renderer.dispose()
+    },
+  }
+}
+
+export const loadTee3d = async (): Promise<Tee3d> => {
+  const [buffer, front, back] = await Promise.all([
+    loadMesh(),
+    loadMask('/shop/tee-mask-front.webp'),
+    loadMask('/shop/tee-mask-back.webp'),
+  ])
+  const parts: TeePart[] = [
+    { geometry: readGeometry(buffer, MESH_PARTS.front), texture: front },
+    { geometry: readGeometry(buffer, MESH_PARTS.back), texture: back },
+    { geometry: readGeometry(buffer, MESH_PARTS.collar), texture: drawRib() },
+  ]
+  // Created the first time a still is needed, not while the page starts
+  let stills: ReturnType<typeof createStillRenderer> | null = null
+
+  return {
+    createStage: (canvas, colors, onFacingChange) =>
+      createStage(parts, canvas, colors, onFacingChange),
+    drawStill: (canvas, colors, angle) => {
+      stills ??= createStillRenderer(parts)
+      stills.draw(canvas, colors, angle)
+    },
+    dispose: () => {
+      stills?.dispose()
       parts.forEach(({ geometry, texture }) => {
         geometry.dispose()
         texture.dispose()

@@ -144,7 +144,6 @@ export const ShopScreen = ({ products: initialProducts }: { products: ShopProduc
         <CartDrawer
           open={cartOpen}
           lines={detailedLines}
-          tee3d={tee3d}
           busy={busy}
           adjusted={adjusted}
           onClose={closeCart}
