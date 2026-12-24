@@ -30,7 +30,7 @@ module.exports = {
   theme: {
     colors,
     fontFamily: {
-      pygments: ['Inter'],
+      pygments: ['Inter', 'sans-serif'],
       heading: ['Agrandir', 'sans-serif'],
       text: ['Agrandir', 'sans-serif'],
     },

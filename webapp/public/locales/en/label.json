@@ -1,0 +1,44 @@
+{
+  "hero": {
+    "title": "label",
+    "manifesto": "Pygments Records releases club music from the people who make our nights: techno, house, trance and everything in between."
+  },
+  "featured": {
+    "latest": "Latest release",
+    "listen": "Listen",
+    "shop": "Buy on the shop",
+    "player": "SoundCloud player for {{title}}",
+    "section": "Featured release",
+    "catalog": "Catalog"
+  },
+  "singles": {
+    "title": "Singles",
+    "count_one": "{{count}} release",
+    "count_other": "{{count}} releases"
+  },
+  "compilations": {
+    "title": "Various Artists",
+    "count_one": "{{count}} compilation",
+    "count_other": "{{count}} compilations"
+  },
+  "release": {
+    "untitled": "Untitled",
+    "noCover": "Cover coming soon",
+    "listenTo": "Listen to {{title}}",
+    "mastering": "Mastering: {{name}}",
+    "artwork": "Artwork: {{name}}"
+  },
+  "demos": {
+    "title": "You produce? We listen to everything.",
+    "text": "Techno, House, Trance, Progressive, Acid, Breaks. Send us a SoundCloud link to your demos (downloads enabled) and a few words about you through our form.",
+    "cta": "Send a demo",
+    "eyebrow": "Demos"
+  },
+  "empty": "Our releases are on their way. Stay tuned!",
+  "roster": {
+    "title": "Label artists"
+  },
+  "eps": {
+    "title": "EPs"
+  }
+}
