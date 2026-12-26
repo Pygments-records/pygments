@@ -1,4 +1,4 @@
-import type { ShopProduct, ShopVariant } from './data/ShopModel'
+import type { ShopPhoto, ShopProduct, ShopVariant } from './data/ShopModel'
 
 export type ColorwayKey = 'violet' | 'noir' | 'blue-ice' | 'beige'
 
@@ -13,7 +13,13 @@ export type Colorway = {
   on: string
 }
 
-export type CatalogItem = Colorway & { price: number; variants: ShopVariant[] }
+export type CatalogItem = Colorway & {
+  price: number
+  variants: ShopVariant[]
+  photos: ShopPhoto[]
+  /** Photos of someone wearing the tee, rather than of the tee alone */
+  worn: boolean
+}
 
 const DARK = '#17181a'
 const LIGHT = '#fcf6f2'
@@ -31,6 +37,20 @@ export const COLORWAYS: Colorway[] = [
 // Shopify titles look like « T-Shirt Pygments ⟶ BLUE ICE ». Handles are not reliable (« zd »).
 const colorwayName = (title: string) => title.split('⟶').pop()?.trim().toLowerCase()
 
+const ratio = ({ width, height }: ShopPhoto) => width / height
+
+/**
+ * Shopify does not say what a picture shows, but its shape does: worn photos are upright (4:5),
+ * pictures of the tee alone are almost square and size charts are wide. The tee alone is only
+ * shown until there are worn photos.
+ */
+export const pickPhotos = (photos: ShopPhoto[]): Pick<CatalogItem, 'photos' | 'worn'> => {
+  const worn = photos.filter((photo) => ratio(photo) <= 0.85)
+  return worn.length > 0
+    ? { photos: worn, worn: true }
+    : { photos: photos.filter((photo) => ratio(photo) <= 1.2), worn: false }
+}
+
 export const buildCatalog = (products: ShopProduct[]): CatalogItem[] =>
   COLORWAYS.flatMap((colorway) => {
     const product = products.find(
@@ -38,7 +58,7 @@ export const buildCatalog = (products: ShopProduct[]): CatalogItem[] =>
     )
     const price = product?.variants[0]?.price
     return product !== undefined && price !== undefined
-      ? [{ ...colorway, price, variants: product.variants }]
+      ? [{ ...colorway, price, variants: product.variants, ...pickPhotos(product.photos) }]
       : []
   })
 

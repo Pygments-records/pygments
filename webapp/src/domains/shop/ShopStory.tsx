@@ -18,7 +18,7 @@ const Photo = ({ src, alt, sizes, position }: PhotoProps) => (
   </div>
 )
 
-/** Photos of the April 2026 pop-up. Merch only on this page: no DJ pictures. */
+/** The shop at our events, whichever they are. Merch only on this page: no DJ pictures. */
 export const PopupSection = () => {
   const { t } = useTranslation(shopNamespaces)
   return (

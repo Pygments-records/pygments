@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import cx from 'classnames'
 import { useTranslation } from '@core/i18n/useTranslation'
 import type { CatalogItem } from './catalog'
 import { formatPrice } from './catalog'
 import type { ShopVariant } from './data/ShopModel'
 import styles from './Shop.module.css'
 import { shopNamespaces } from './shopNamespaces'
+import { shopifyLoader, TeePhotos, usePhotoRail } from './TeePhotos'
 import type { Tee3d, TeeStage as Stage } from './tee3d/tee3d'
 
 type TeeStageProps = {
@@ -33,7 +35,18 @@ export const TeeStage = ({
   const itemRef = useRef(item)
   const [ready, setReady] = useState(false)
   const [showsFront, setShowsFront] = useState(false)
+  const [photosWanted, setPhotosWanted] = useState(false)
   const nameRef = useFittedText(item.name)
+  const rail = usePhotoRail()
+  const actionRef = useRef<HTMLButtonElement>(null)
+  const [cover] = item.photos
+  const photosOpen = photosWanted && cover !== undefined
+
+  const openPhotos = () => {
+    setPhotosWanted(true)
+    // The clicked button goes away: keep the keyboard on the one that brings the 3D back
+    actionRef.current?.focus({ preventScroll: true })
+  }
 
   useEffect(() => {
     if (tee3d === null || canvasRef.current === null) {
@@ -74,41 +87,109 @@ export const TeeStage = ({
   }, [item])
 
   return (
-    <section className={styles['stage']} id="top" aria-label={t('shop:hero.section')}>
+    <section
+      className={cx(styles['stage'], photosOpen && styles['with-photos'])}
+      id="top"
+      aria-label={t('shop:hero.section')}
+    >
       <div className={styles['frame']}>
         <h1 className={styles['name']}>
           <span key={item.key} ref={nameRef}>
             {item.name}
           </span>
         </h1>
-        {!ready && (
-          <div className={styles['poster']}>
-            <Image
-              src={`/shop/stage-${item.key}.webp`}
-              alt=""
-              layout="fill"
-              objectFit="cover"
-              priority={true}
-              unoptimized={true}
-            />
+        <div className={styles['scene']}>
+          {!ready && (
+            <div className={styles['poster']}>
+              <Image
+                src={`/shop/stage-${item.key}.webp`}
+                alt=""
+                layout="fill"
+                objectFit="cover"
+                priority={true}
+                unoptimized={true}
+              />
+            </div>
+          )}
+          <div role="img" aria-label={t('shop:hero.canvas', { name: item.name })}>
+            <canvas ref={canvasRef} className={styles['view']} />
           </div>
-        )}
-        <div role="img" aria-label={t('shop:hero.canvas', { name: item.name })}>
-          <canvas ref={canvasRef} className={styles['view']} />
         </div>
+        {photosOpen && (
+          <TeePhotos
+            // Another colourway starts again from its first photo
+            key={item.key}
+            photos={item.photos}
+            label={t('shop:hero.photos', { name: item.name })}
+            describe={(position) =>
+              t(item.worn ? 'shop:hero.wornPhoto' : 'shop:hero.photo', {
+                name: item.name,
+                position,
+              })
+            }
+            rail={rail}
+          />
+        )}
       </div>
 
       <div className={styles['pitch']}>
         <p>{t(`shop:taglines.${item.key}`)}</p>
         <button
+          ref={actionRef}
           type="button"
           className={styles['turn']}
           // Keeps its place while the 3D loads, so that the text above does not move
-          style={{ visibility: ready ? 'visible' : 'hidden' }}
-          onClick={() => stageRef.current?.flip()}
+          style={{ visibility: ready || photosOpen ? 'visible' : 'hidden' }}
+          onClick={() => (photosOpen ? setPhotosWanted(false) : stageRef.current?.flip())}
         >
-          {t(showsFront ? 'shop:hero.showBack' : 'shop:hero.showFront')}
+          {t(
+            photosOpen
+              ? 'shop:hero.backTo3d'
+              : showsFront
+                ? 'shop:hero.showBack'
+                : 'shop:hero.showFront',
+          )}
         </button>
+        {cover !== undefined && !photosOpen && (
+          <button type="button" className={styles['peek']} onClick={openPhotos}>
+            <span className={styles['peek-photo']}>
+              <Image
+                loader={shopifyLoader}
+                src={cover.url}
+                alt=""
+                layout="fill"
+                objectFit="cover"
+                sizes="80px"
+              />
+            </span>
+            <span>
+              {t(item.worn ? 'shop:hero.seeWorn' : 'shop:hero.seePhoto')}
+              {item.photos.length > 1 && (
+                <small>{t('shop:hero.photoCount', { count: item.photos.length })}</small>
+              )}
+            </span>
+          </button>
+        )}
+        {photosOpen && item.photos.length > 1 && (
+          <div className={styles['arrows']}>
+            <button
+              type="button"
+              aria-label={t('shop:hero.previousPhoto')}
+              disabled={rail.first}
+              onClick={() => rail.move(-1)}
+            >
+              <Arrow path="M12.5 3 5.5 10l7 7" />
+            </button>
+            <button
+              type="button"
+              aria-label={t('shop:hero.nextPhoto')}
+              disabled={rail.last}
+              onClick={() => rail.move(1)}
+            >
+              <Arrow path="m7.5 3 7 7-7 7" />
+            </button>
+          </div>
+        )}
       </div>
 
       <div className={styles['buy']}>
@@ -146,6 +227,7 @@ export const TeeStage = ({
           {variant === null
             ? t('shop:hero.soldOut')
             : t('shop:hero.inStock', { size: variant.size })}
+          {photosOpen && item.worn && <span>{t('shop:fit.advice')}</span>}
         </p>
         <button
           type="button"
@@ -159,6 +241,12 @@ export const TeeStage = ({
     </section>
   )
 }
+
+const Arrow = ({ path }: { path: string }) => (
+  <svg viewBox="0 0 20 20" aria-hidden="true">
+    <path d={path} />
+  </svg>
+)
 
 // Missing from the DOM types of our TypeScript version
 type DocumentWithFonts = Document & { fonts: { load: (font: string) => Promise<unknown> } }

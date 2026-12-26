@@ -26,6 +26,9 @@ type ProductsData = {
   products: {
     nodes: Array<{
       title: string
+      images: {
+        nodes: Array<{ url: string; width: number; height: number; altText: string | null }>
+      }
       variants: {
         nodes: Array<{
           id: string
@@ -43,14 +46,21 @@ export const getShopProducts = async (): Promise<ShopProduct[]> => {
     products(first: 50) {
       nodes {
         title
+        images(first: 20) { nodes { url width height altText } }
         variants(first: 20) {
           nodes { id availableForSale selectedOptions { value } price { amount } }
         }
       }
     }
   }`)
-  return products.nodes.map(({ title, variants }) => ({
+  return products.nodes.map(({ title, images, variants }) => ({
     title,
+    photos: images.nodes.map(({ url, width, height, altText }) => ({
+      url,
+      width,
+      height,
+      alt: altText,
+    })),
     variants: variants.nodes.map((variant) => ({
       id: variant.id.replace(VARIANT_GID, ''),
       size: variant.selectedOptions.map(({ value }) => value).join(' / '),

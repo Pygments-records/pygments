@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { applyStock, cartPermalink, detailLines, parseCart, setQuantity, totalPrice } from './cart'
-import { buildCatalog, formatPrice, pickVariant } from './catalog'
+import { buildCatalog, formatPrice, pickPhotos, pickVariant } from './catalog'
 import type { ShopProduct } from './data/ShopModel'
 
 const product = (title: string, stock: Record<string, boolean>, prefix: string): ShopProduct => ({
   title,
+  photos: [],
   variants: Object.entries(stock).map(([size, available]) => ({
     id: `${prefix}-${size}`,
     size,
@@ -30,6 +31,21 @@ describe('catalog', () => {
     expect(pickVariant(blue, 'S')?.size).toBe('XS')
     const [soldOut] = buildCatalog([product('x ⟶ NOIR', { S: false }, 'noir')])
     expect(pickVariant(soldOut, 'S')).toBeNull()
+  })
+
+  it('prefers worn photos, and never shows the size chart', () => {
+    const photo = (url: string, width: number, height: number) => ({
+      url,
+      width,
+      height,
+      alt: null,
+    })
+    const alone = photo('alone', 779, 870)
+    const worn = photo('worn', 2400, 3000)
+    const chart = photo('chart', 1104, 526)
+    expect(pickPhotos([alone, worn, chart])).toEqual({ photos: [worn], worn: true })
+    expect(pickPhotos([alone, chart])).toEqual({ photos: [alone], worn: false })
+    expect(pickPhotos([])).toEqual({ photos: [], worn: false })
   })
 
   it('formats prices', () => {

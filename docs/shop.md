@@ -18,7 +18,8 @@ The page is ours, Shopify (Starter plan) only handles **stock and payment**.
 | Texts                     | `webapp/public/locales/en/shop.json`                                                      |
 | Colours of a tee          | `COLORWAYS` in `webapp/src/domains/shop/catalog.ts`                                       |
 | New colourway, same print | Add the product in Shopify, a line in `COLORWAYS`, its tagline and the two pictures below |
-| Photos                    | `webapp/public/shop` (merch only, no DJ pictures)                                         |
+| Photos of a tee           | Shopify, on the product. See below                                                        |
+| Other photos              | `webapp/public/shop` (merch only, no DJ pictures)                                         |
 
 A product is matched to its colours by the **end of its title** in Shopify
 (`T-Shirt Pygments ⟶ VIOLET`). Do not rename that part. A product without a line in `COLORWAYS`
@@ -26,6 +27,17 @@ A product is matched to its colours by the **end of its title** in Shopify
 
 The number of pieces left is not available without a token: the page only knows « in stock » or
 « sold out ».
+
+## Photos of the tees
+
+« See it worn » opens the pictures of the Shopify product, in their Shopify order. Shopify does not
+say what a picture shows, so the page goes by its shape:
+
+- **upright, 4:5 or taller**: someone wearing the tee;
+- **almost square**: the tee alone, only shown while there is no worn photo (« See the photo »);
+- **wide**: size chart, never shown.
+
+To add worn photos: crop them to 4:5 and put them on the product in Shopify. Nothing to do here.
 
 ## The 3D tee
 

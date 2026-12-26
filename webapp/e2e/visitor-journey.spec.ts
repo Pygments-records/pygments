@@ -103,6 +103,15 @@ test('visitor opens the shop from the menu and reaches the Shopify payment page'
   await expect(page).toHaveURL(/\/shop$/)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
+  // The photos take the place of the 3D tee, and the tee can still be bought
+  await page.getByRole('button', { name: /^See (it worn|the photo)/ }).click()
+  await expect(
+    page
+      .getByRole('group', { name: /^Photos of/ })
+      .getByRole('img')
+      .first(),
+  ).toBeVisible()
+
   // Nothing is bought: the test stops when the payment page opens
   await page.getByRole('button', { name: 'Add to cart' }).click()
   await page.getByRole('button', { name: 'Check out' }).click()

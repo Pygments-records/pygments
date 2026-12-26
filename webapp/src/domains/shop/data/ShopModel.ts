@@ -6,8 +6,17 @@ export type ShopVariant = {
   price: number
 }
 
+export type ShopPhoto = {
+  url: string
+  width: number
+  height: number
+  /** Description typed in Shopify, if any */
+  alt: string | null
+}
+
 export type ShopProduct = {
   title: string
+  photos: ShopPhoto[]
   variants: ShopVariant[]
 }
 

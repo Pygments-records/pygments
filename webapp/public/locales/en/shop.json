@@ -4,6 +4,15 @@
     "canvas": "{{name}} Pygments tee in 3D, drag to turn it",
     "showFront": "See the front",
     "showBack": "See the back",
+    "seeWorn": "See it worn",
+    "seePhoto": "See the photo",
+    "photoCount": "{{count}} photos",
+    "backTo3d": "Back to 3D",
+    "photos": "Photos of the {{name}} tee",
+    "photo": "{{name}} Pygments tee, photo {{position}}",
+    "wornPhoto": "Someone wearing the {{name}} Pygments tee, photo {{position}}",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
     "colorways": "Colour",
     "sizes": "Size",
     "inStock": "In stock in {{size}}",
@@ -22,9 +31,9 @@
     "see": "See the {{name}} tee"
   },
   "popup": {
-    "title": "The shop by the water",
-    "text": "Pop-up of 25 April 2026. Tees on the rail and on the table, in full sun.",
-    "table": "The Pygments pop-up shop: a rail and a table of tees in front of large windows, by the water",
+    "title": "Find us at our events",
+    "text": "We bring the shop along to our events. Come feel the fabric, try your size and leave with your tee.",
+    "table": "The Pygments pop-up shop: a rail and a table of tees in front of large windows",
     "rail": "Pygments tees in several colours on a rail",
     "blueTee": "Light blue Pygments tee on a hanger, against the light"
   },
