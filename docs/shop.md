@@ -29,12 +29,12 @@ The number of pieces left is not available without a token: the page only knows 
 
 ## The 3D tee
 
-`webapp/src/domains/shop/tee3d`: a Blender-simulated tee (`public/shop/tee.bin`) shown with
-three.js, loaded after the page. The print is a mask (`tee-mask-*.webp`, red = ink, green = seams)
+`webapp/src/domains/shop/tee3d`: the tee modelled by our designer, lightened for the web
+(`public/shop/tee.bin`) and shown with three.js, loaded after the page. The print is a mask (`tee-mask-*.webp`, red = ink, green = seams)
 coloured by a shader, so every colourway uses the same files.
 
 Two pictures per colourway stand in for the 3D, and stay if WebGL is not available:
 
 - `stage-<key>.webp`: capture of the 3D scene at the top of the page. The scene is prepared behind it
-  and takes over without a jump. Capture it again if the camera or the starting angle changes.
+  and takes over without a jump. Capture it again if the model, the camera or the starting angle changes.
 - `tee-<key>.webp`: grid and cart. In the grid, the 3D only starts when the mouse makes a tee turn.

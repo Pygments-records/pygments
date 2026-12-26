@@ -128,21 +128,48 @@ const readGeometry = (buffer: ArrayBuffer, part: (typeof MESH_PARTS)['front']) =
   return geometry
 }
 
-const drawRib = () => {
+/** Small seam pattern, repeated along a part */
+const drawPattern = (
+  width: number,
+  height: number,
+  paint: (context: CanvasRenderingContext2D) => void,
+) => {
   const canvas = document.createElement('canvas')
-  canvas.width = 16
-  canvas.height = 4
+  canvas.width = width
+  canvas.height = height
   const context = context2d(canvas)
-  const gradient = context.createLinearGradient(0, 0, 16, 0)
-  gradient.addColorStop(0, '#0b0')
-  gradient.addColorStop(0.5, '#000')
-  gradient.addColorStop(1, '#0b0')
-  context.fillStyle = gradient
-  context.fillRect(0, 0, 16, 4)
+  context.fillStyle = '#000'
+  context.fillRect(0, 0, width, height)
+  paint(context)
   const texture = new CanvasTexture(canvas)
   texture.wrapS = RepeatWrapping
-  texture.repeat.set(150, 1)
+  texture.wrapT = RepeatWrapping
   texture.anisotropy = 8
+  return texture
+}
+
+/** Ribs of the collar: its UVs go around the neck */
+const drawRib = () => {
+  const texture = drawPattern(16, 4, (context) => {
+    const gradient = context.createLinearGradient(0, 0, 16, 0)
+    gradient.addColorStop(0, '#0b0')
+    gradient.addColorStop(0.5, '#000')
+    gradient.addColorStop(1, '#0b0')
+    context.fillStyle = gradient
+    context.fillRect(0, 0, 16, 4)
+  })
+  texture.repeat.set(300, 1)
+  return texture
+}
+
+/** Double stitch above the hem of the sleeves: their UVs go from the hem to the shoulder */
+const drawSleeveStitch = () => {
+  const texture = drawPattern(1024, 16, (context) => {
+    context.fillStyle = '#0a0'
+    context.fillRect(40, 0, 5, 10)
+    context.fillRect(60, 0, 5, 10)
+  })
+  texture.repeat.set(1, 80)
   return texture
 }
 
@@ -465,6 +492,8 @@ export const loadTee3d = async (): Promise<Tee3d> => {
   const parts: TeePart[] = [
     { geometry: readGeometry(buffer, MESH_PARTS.front), texture: front },
     { geometry: readGeometry(buffer, MESH_PARTS.back), texture: back },
+    { geometry: readGeometry(buffer, MESH_PARTS.sleeves), texture: drawSleeveStitch() },
+    { geometry: readGeometry(buffer, MESH_PARTS.trim), texture: drawPattern(4, 4, () => {}) },
     { geometry: readGeometry(buffer, MESH_PARTS.collar), texture: drawRib() },
   ]
   // Created the first time a still is needed, not while the page starts
