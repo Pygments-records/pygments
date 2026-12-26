@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from '@core/i18n/useTranslation'
 import styles from './Shop.module.css'
 import { shopNamespaces } from './shopNamespaces'
@@ -65,13 +64,17 @@ const Label = ({
   </text>
 )
 
-export const SizeGuide = () => {
+export const SIZE_GUIDE_ID = 'find-my-size'
+
+type SizeGuideProps = { size: string; onSizeChange: (size: string) => void }
+
+export const SizeGuide = ({ size, onSizeChange }: SizeGuideProps) => {
   const { t } = useTranslation(shopNamespaces)
-  const [selected, setSelected] = useState(MEDIUM)
+  const selected = MEASURES.find((measures) => measures.size === size) ?? MEDIUM
   const { half, height, shoulder, cuff, cuffY, path } = outline(selected)
 
   return (
-    <section className={styles['fit']}>
+    <section id={SIZE_GUIDE_ID} tabIndex={-1} className={styles['fit']}>
       <div>
         <svg viewBox="0 0 560 480" role="img" aria-label={t('shop:fit.plan', selected)}>
           {MEASURES.filter((measures) => measures !== selected).map((measures) => (
@@ -115,7 +118,7 @@ export const SizeGuide = () => {
                 key={measures.size}
                 type="button"
                 aria-pressed={measures === selected}
-                onClick={() => setSelected(measures)}
+                onClick={() => onSizeChange(measures.size)}
               >
                 {measures.size}
               </button>

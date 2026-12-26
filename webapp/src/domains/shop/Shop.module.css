@@ -189,12 +189,6 @@
   pointer-events: auto;
 }
 
-.peek small {
-  display: block;
-  font-weight: 400;
-  font-size: 14px;
-}
-
 .peek-photo {
   position: relative;
   flex: none;
@@ -313,13 +307,24 @@
 }
 
 .stock {
-  min-height: 24px;
-  margin: 8px 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 4px;
   font-size: 15px;
 }
 
+.stock button {
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .stock span {
-  display: block;
+  width: 100%;
+  margin-bottom: 8px;
 }
 
 .add {
@@ -479,6 +484,9 @@
 .fit {
   padding: clamp(48px, 7vw, 110px) clamp(16px, 5vw, 80px);
   background: #fcf6f2;
+  outline: none;
+  /* Stops below the fixed header */
+  scroll-margin-top: 100px;
 }
 
 .fit > div {
@@ -781,10 +789,6 @@
     margin: 0;
     font-size: 15px;
     text-align: center;
-  }
-
-  .peek small {
-    display: none;
   }
 
   .peek-photo {

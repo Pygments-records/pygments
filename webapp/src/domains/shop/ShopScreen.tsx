@@ -13,7 +13,7 @@ import { createCheckout, getShopProducts, SHOP_URL } from './data/ShopRepository
 import styles from './Shop.module.css'
 import { shopNamespaces } from './shopNamespaces'
 import { PopupSection, PrintSection } from './ShopStory'
-import { SizeGuide } from './SizeGuide'
+import { SizeGuide, SIZE_GUIDE_ID } from './SizeGuide'
 import { TeeStage } from './TeeStage'
 import { useCart } from './useCart'
 import { useTee3d } from './useTee3d'
@@ -21,6 +21,9 @@ import { useTee3d } from './useTee3d'
 const DEFAULT_SIZE = 'M'
 // The header turns dark when it is scrolled or when the menu is open
 const SOLID_HEADER_INK = '#17181a'
+
+const scrollBehavior = (): ScrollBehavior =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 
 export const ShopScreen = ({ products: initialProducts }: { products: ShopProduct[] }) => {
   const { t } = useTranslation(shopNamespaces)
@@ -75,8 +78,17 @@ export const ShopScreen = ({ products: initialProducts }: { products: ShopProduc
 
   const selectFromGrid = (next: CatalogItem) => {
     select(next)
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })
+    window.scrollTo({ top: 0, behavior: scrollBehavior() })
+  }
+
+  const variant = pickVariant(item, size)
+
+  const findSize = () => {
+    // The wanted size may be sold out: the guide opens on the one shown as selected
+    setSize(variant?.size ?? size)
+    const guide = document.getElementById(SIZE_GUIDE_ID)
+    guide?.focus({ preventScroll: true })
+    guide?.scrollIntoView({ behavior: scrollBehavior() })
   }
 
   const changeQuantity = (variantId: string, quantity: number) => {
@@ -131,16 +143,17 @@ export const ShopScreen = ({ products: initialProducts }: { products: ShopProduc
         <TeeStage
           catalog={catalog}
           item={item}
-          variant={pickVariant(item, size)}
+          variant={variant}
           tee3d={tee3d}
           onSelect={select}
           onSizeChange={setSize}
+          onFindSize={findSize}
           onAdd={add}
         />
         <ColorwayGrid catalog={catalog} tee3d={tee3d} onSelect={selectFromGrid} />
         <PopupSection />
         <PrintSection />
-        <SizeGuide />
+        <SizeGuide size={size} onSizeChange={setSize} />
         <CartDrawer
           open={cartOpen}
           lines={detailedLines}

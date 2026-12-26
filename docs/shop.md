@@ -30,11 +30,11 @@ The number of pieces left is not available without a token: the page only knows 
 
 ## Photos of the tees
 
-« See it worn » opens the pictures of the Shopify product, in their Shopify order. Shopify does not
+« See photos » opens the pictures of the Shopify product, in their Shopify order. Shopify does not
 say what a picture shows, so the page goes by its shape:
 
 - **upright, 4:5 or taller**: someone wearing the tee;
-- **almost square**: the tee alone, only shown while there is no worn photo (« See the photo »);
+- **almost square**: the tee alone, only shown while there is no worn photo;
 - **wide**: size chart, never shown.
 
 To add worn photos: crop them to 4:5 and put them on the product in Shopify. Nothing to do here.

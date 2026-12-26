@@ -104,7 +104,7 @@ test('visitor opens the shop from the menu and reaches the Shopify payment page'
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
   // The photos take the place of the 3D tee, and the tee can still be bought
-  await page.getByRole('button', { name: /^See (it worn|the photo)/ }).click()
+  await page.getByRole('button', { name: 'See photos' }).click()
   await expect(
     page
       .getByRole('group', { name: /^Photos of/ })

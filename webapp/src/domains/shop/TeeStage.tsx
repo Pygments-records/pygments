@@ -17,6 +17,7 @@ type TeeStageProps = {
   tee3d: Tee3d | null
   onSelect: (item: CatalogItem) => void
   onSizeChange: (size: string) => void
+  onFindSize: () => void
   onAdd: (variant: ShopVariant) => void
 }
 
@@ -27,6 +28,7 @@ export const TeeStage = ({
   tee3d,
   onSelect,
   onSizeChange,
+  onFindSize,
   onAdd,
 }: TeeStageProps) => {
   const { t } = useTranslation(shopNamespaces)
@@ -162,12 +164,7 @@ export const TeeStage = ({
                 sizes="80px"
               />
             </span>
-            <span>
-              {t(item.worn ? 'shop:hero.seeWorn' : 'shop:hero.seePhoto')}
-              {item.photos.length > 1 && (
-                <small>{t('shop:hero.photoCount', { count: item.photos.length })}</small>
-              )}
-            </span>
+            {t('shop:hero.seePhotos')}
           </button>
         )}
         {photosOpen && item.photos.length > 1 && (
@@ -223,12 +220,17 @@ export const TeeStage = ({
             </button>
           ))}
         </div>
-        <p className={styles['stock']} aria-live="polite">
-          {variant === null
-            ? t('shop:hero.soldOut')
-            : t('shop:hero.inStock', { size: variant.size })}
+        <div className={styles['stock']}>
+          <p aria-live="polite">
+            {variant === null
+              ? t('shop:hero.soldOut')
+              : t('shop:hero.inStock', { size: variant.size })}
+          </p>
+          <button type="button" onClick={onFindSize}>
+            {t('shop:hero.findSize')}
+          </button>
           {photosOpen && item.worn && <span>{t('shop:fit.advice')}</span>}
-        </p>
+        </div>
         <button
           type="button"
           className={styles['add']}
