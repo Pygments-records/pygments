@@ -33,6 +33,9 @@
   min-height: 640px;
   max-height: 1100px;
   overflow: hidden;
+  /* The tagline takes one or two lines: without this, the browser scrolls the page to make up for
+     it when the colourway changes */
+  overflow-anchor: none;
   background: var(--ground);
   color: var(--on);
   transition:
