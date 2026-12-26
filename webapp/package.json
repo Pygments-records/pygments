@@ -54,7 +54,8 @@
     "react-dom": "latest",
     "react-player": "2.10.1",
     "sharp": "0.31.3",
-    "swiper": "8.4.4"
+    "swiper": "8.4.4",
+    "three": "0.128.0"
   },
   "devDependencies": {
     "@babel/core": "7.14.6",
@@ -72,6 +73,7 @@
     "@teamsupercell/typings-for-css-modules-loader": "2.5.1",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "@types/three": "0.128.0",
     "@typescript-eslint/eslint-plugin": "6.19.1",
     "@typescript-eslint/parser": "6.19.1",
     "autoprefixer": "^10.4.0",

@@ -5,7 +5,8 @@ import { expect, test, type Page } from '@playwright/test'
  * - production / preview: /_vercel/insights/script.js
  * - development: https://va.vercel-scripts.com/.../script.debug.js
  */
-const ANALYTICS_SCRIPT = 'script[src*="/_vercel/insights/script"], script[src*="va.vercel-scripts.com"]'
+const ANALYTICS_SCRIPT =
+  'script[src*="/_vercel/insights/script"], script[src*="va.vercel-scripts.com"]'
 
 /**
  * Stub every analytics request so test runs never show up as visits in the Vercel dashboard.
@@ -90,4 +91,29 @@ test('visitor opens the label page from the menu and can listen to a single', as
   // Picking an artist shows their release on top
   await page.getByRole('button', { name: /Von GDK/ }).click()
   await expect(page.getByLabel('Featured release')).toContainText('Error 909')
+})
+
+test('visitor opens the shop from the menu and reaches the Shopify payment page', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Shop', exact: true }).click()
+
+  await expect(page).toHaveURL(/\/shop$/)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+  // The photos take the place of the 3D tee, and the tee can still be bought
+  await page.getByRole('button', { name: /^See (it worn|the photo)/ }).click()
+  await expect(
+    page
+      .getByRole('group', { name: /^Photos of/ })
+      .getByRole('img')
+      .first(),
+  ).toBeVisible()
+
+  // Nothing is bought: the test stops when the payment page opens
+  await page.getByRole('button', { name: 'Add to cart' }).click()
+  await page.getByRole('button', { name: 'Check out' }).click()
+  await expect(page).toHaveURL(/shop\.pygments\.fr\/checkouts\//, { timeout: 30_000 })
 })

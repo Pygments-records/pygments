@@ -1,0 +1,81 @@
+{
+  "hero": {
+    "section": "The Pygments tee",
+    "canvas": "{{name}} Pygments tee in 3D, drag to turn it",
+    "showFront": "See the front",
+    "showBack": "See the back",
+    "seeWorn": "See it worn",
+    "seePhoto": "See the photo",
+    "photoCount": "{{count}} photos",
+    "backTo3d": "Back to 3D",
+    "photos": "Photos of the {{name}} tee",
+    "photo": "{{name}} Pygments tee, photo {{position}}",
+    "wornPhoto": "Someone wearing the {{name}} Pygments tee, photo {{position}}",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "colorways": "Colour",
+    "sizes": "Size",
+    "inStock": "In stock in {{size}}",
+    "soldOutSize": "{{size}}, sold out",
+    "soldOut": "Sold out",
+    "add": "Add to cart"
+  },
+  "taglines": {
+    "violet": "For when the lights change colour.",
+    "noir": "For the ones who close the club.",
+    "blue-ice": "For late afternoons by the water.",
+    "beige": "For the early birds."
+  },
+  "grid": {
+    "title": "Every colour",
+    "see": "See the {{name}} tee"
+  },
+  "popup": {
+    "title": "Find us at our events",
+    "text": "We bring the shop along to our events. Come feel the fabric, try your size and leave with your tee.",
+    "table": "The Pygments pop-up shop: a rail and a table of tees in front of large windows",
+    "rail": "Pygments tees in several colours on a rail",
+    "blueTee": "Light blue Pygments tee on a hanger, against the light"
+  },
+  "print": {
+    "title": "Ink, screen, squeegee",
+    "text": "One screen, one colour, one pull. The back print brings together the four sides of Pygments: party crew, label, live stream music and agency. Every tee supports the collective.",
+    "screen": "Printing screen covered in pink ink, with the Pygments artwork",
+    "ink": "Printing screen with pink ink ready to be spread",
+    "freshTee": "Black tee freshly printed in pink"
+  },
+  "fit": {
+    "title": "It runs big, on purpose",
+    "advice": "For a slightly loose fit, go one size below your usual one.",
+    "sizes": "Size to measure",
+    "plan": "Tee in size {{size}}: {{width}} cm wide, {{length}} cm long, {{sleeve}} cm sleeves",
+    "note": "Measurements of the Noir and Beige tees, laid flat.",
+    "heavyName": "Noir, Beige",
+    "heavy": "240 g/m², 70% organic and 30% recycled cotton, oversized fit",
+    "lightName": "Blue ice, Violet",
+    "light": "215 g/m², 100% organic carded cotton, slightly oversized fit",
+    "deliveryName": "Delivery",
+    "delivery": "5 working days"
+  },
+  "cart": {
+    "title": "Cart",
+    "open": "Open the cart, {{count}} item(s)",
+    "close": "Close",
+    "empty": "Nothing in here yet.",
+    "size": "Size {{size}}",
+    "less": "Remove one {{name}} in {{size}}",
+    "more": "Add one {{name}} in {{size}}",
+    "remove": "Remove",
+    "soldOut": "Sold out",
+    "total": "Total",
+    "checkout": "Check out",
+    "checkingOut": "One moment…",
+    "shipping": "Secure payment on Shopify. Delivery is worked out at the next step.",
+    "adjusted": "Not enough stock: we lowered your cart to what is left."
+  },
+  "unavailable": {
+    "title": "shop",
+    "text": "The shop is taking a short break on this page.",
+    "cta": "Open the store"
+  }
+}

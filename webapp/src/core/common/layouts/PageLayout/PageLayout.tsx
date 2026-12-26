@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Footer } from '@core/common/layouts/RootLayout/Footer'
-import { Header } from '@core/common/layouts/header/Header'
+import { Header, HeaderProps } from '@core/common/layouts/header/Header'
 import styles from './PageLayout.module.css'
 import { ScrollHint } from '@core/common/components/scroll-hint/ScrollHint'
 
@@ -9,6 +9,8 @@ type PageLayoutProps = {
   withHeader?: boolean
   withFooter?: boolean
   withScrollHint?: boolean
+  headerTone?: HeaderProps['tone']
+  headerAction?: HeaderProps['action']
   children: ReactNode
 }
 export const PageLayout = ({
@@ -17,10 +19,12 @@ export const PageLayout = ({
   withScrollHint = false,
   withHeader = true,
   withFooter = true,
+  headerTone,
+  headerAction,
 }: PageLayoutProps) => {
   return (
     <main className={className}>
-      {withHeader && <Header />}
+      {withHeader && <Header tone={headerTone} action={headerAction} />}
       <div className={styles['page-body']}>
         {children}
         {withScrollHint && (
