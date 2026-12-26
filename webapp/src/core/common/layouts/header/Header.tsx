@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useState } from 'react'
+import React, { forwardRef, ReactNode, useEffect, useState } from 'react'
 import { InstaIcon } from '@ui-kit/icons/InstaIcon'
 import { MenuIcon } from '@ui-kit/icons/MenuIcon'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -20,7 +20,14 @@ import { useTranslation } from '@core/i18n/useTranslation'
 
 const SWITCH_BACKGROUND_COLOR_Y_POS = 64
 
-export const Header = () => {
+export type HeaderProps = {
+  /** Colour of the header while it is transparent, on top of the page: dark suits light pages */
+  tone?: 'light' | 'dark'
+  /** Extra action next to the menu button. `solid` is true once the header has its own background */
+  action?: (solid: boolean) => ReactNode
+}
+
+export const Header = ({ tone = 'light', action }: HeaderProps) => {
   const [showMenu, setShowMenu] = useState(false)
   const [menuBgColor, setMenuBgColor] = useState<'black' | 'darkPurple' | 'none'>('none')
 
@@ -39,44 +46,60 @@ export const Header = () => {
     }
   }, [])
 
+  const solid = menuBgColor !== 'none'
+  const isDark = tone === 'dark' && !solid
+
   return (
     <>
       <motion.header
         className={cx(`z-40 flex flex-col fixed top-0 left-0 right-0 bg-${menuBgColor}`, {
+          ['text-black']: isDark,
+          ['text-white']: !isDark,
           ['shadow-2xl']: menuBgColor === 'darkPurple',
         })}
       >
         <div className="h-header relative z-10 h-full flex items-center justify-center mx-4 lg:mx-12">
           <div className="absolute left-0 flex items-center">
             <ExternalLink href="https://www.instagram.com/pygments.records/">
-              <IconButton icon={<InstaIcon />} className="w-14 h-14" />
+              <IconButton icon={<InstaIcon color="currentColor" />} className="w-14 h-14" />
             </ExternalLink>
             <ExternalLink
               href="https://www.facebook.com/profile.php?id=100076739332122"
               className="hidden lg:block"
             >
-              <IconButton icon={<FacebookIcon />} className="w-14 h-14" />
+              <IconButton icon={<FacebookIcon color="currentColor" />} className="w-14 h-14" />
             </ExternalLink>
             <ExternalLink
               href="https://www.youtube.com/channel/UCHhBg2Ks8-q3eQ94u2T7zoQ"
               className="hidden lg:block"
             >
-              <IconButton icon={<YoutubeIcon />} className="w-14 h-14" />
+              <IconButton icon={<YoutubeIcon color="currentColor" />} className="w-14 h-14" />
             </ExternalLink>
           </div>
           <NextLink href="/">
-            <PygmentsIcon className="w-[150px] lg:w-[200px] cursor-pointer" />
+            <PygmentsIcon
+              className={cx('lg:w-[200px] cursor-pointer', {
+                // The logo is a cream picture: a filter is the only way to darken it
+                ['brightness-0']: isDark,
+                ['w-[150px]']: action === undefined,
+                ['w-[130px]']: action !== undefined,
+              })}
+            />
           </NextLink>
           <div className="absolute right-0 flex items-center">
+            {action?.(solid)}
             <IconButton
               onClick={() => {
                 setShowMenu((prevState) => !prevState)
                 setMenuBgColor('black')
               }}
               label="Menu"
-              labelClassName="text-white tracking-[0.5em] text-sm font-text"
+              aria-label="Menu"
+              labelClassName="tracking-[0.5em] text-sm font-text"
               className="w-14 h-14"
-              icon={showMenu ? <CloseIcon /> : <MenuIcon />}
+              icon={
+                showMenu ? <CloseIcon color="currentColor" /> : <MenuIcon color="currentColor" />
+              }
             />
           </div>
         </div>
@@ -130,8 +153,8 @@ const HeaderMenu = ({ onClose, className }: HeaderMenuProps) => {
             variants={headerMenuItemVariants}
             className="font-text text-4xl lg:text-6xl font-light tracking-[0.2em]"
           >
-            <NextLink href="https://shop.pygments.fr/" passHref={true}>
-              <MenuLink href="https://shop.pygments.fr/" label="Shop" onClick={onClose} />
+            <NextLink href="/shop" passHref={true}>
+              <MenuLink href="/shop" label="Shop" onClick={onClose} />
             </NextLink>
           </AnimateGroup.Item>
           <AnimateGroup.Item as="li" variants={headerMenuItemVariants} className="grid grid-cols-2">

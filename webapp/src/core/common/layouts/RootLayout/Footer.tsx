@@ -67,7 +67,7 @@ export const Footer = () => {
               </NextLink>
             </li>
             <li>
-              <NextLink passHref={true} href="https://shop.pygments.fr/">
+              <NextLink passHref={true} href="/shop">
                 <Link>
                   <Text>{t('footer.nav.party-crew.shop')}</Text>
                 </Link>
